@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eco-Retos | Ciudadano</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong id="saludo"></strong>
+    <button onclick="cerrarSesion()">Cerrar sesión</button>
+  </header>
+
+  <main>
+    <div class="tarjeta">
+      <h3>Mis puntos: <span id="totalPuntos">0</span></h3>
+    </div>
+
+    <h3>Retos disponibles</h3>
+    <div id="lista"></div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const usuario = protegerPagina("ciudadano");
+    document.getElementById("saludo").textContent = "Hola, " + usuario.nombre + " 🌿";
+
+    // Busca si este ciudadano ya completó el reto
+    function estaCompletado(progreso, retoId) {
+      return progreso.some(p => p.usuario === usuario.usuario && p.retoId === retoId && p.completado);
+    }
+
+    function mostrarRetos() {
+      const retos = leer("retosEco");
+      const progreso = leer("progreso_ciudadano");
+      const lista = document.getElementById("lista");
+      let total = 0;
+      lista.innerHTML = "";
+
+      if (retos.length === 0) {
+        lista.innerHTML = "<p>No hay retos disponibles todavía.</p>";
+      }
+
+      retos.forEach(reto => {
+        const hecho = estaCompletado(progreso, reto.id);
+        if (hecho) total += reto.puntos;
+
+        lista.innerHTML += `
+          <div class="tarjeta ${hecho ? "completado" : ""}">
+            <strong>${escapar(reto.titulo)}</strong> (${reto.puntos} pts)
+            <p>${escapar(reto.descripcion)}</p>
+            <button class="btn" ${hecho ? "disabled" : ""} onclick="completar(${reto.id})">
+              ${hecho ? "Completado ✔" : "Marcar como completado"}
+            </button>
+          </div>`;
+      });
+
+      document.getElementById("totalPuntos").textContent = total;
+    }
+
+    function completar(retoId) {
+      const progreso = leer("progreso_ciudadano");
+      const registro = progreso.find(p => p.usuario === usuario.usuario && p.retoId === retoId);
+
+      if (registro) {
+        registro.completado = true;      // actualiza el objeto existente
+      } else {
+        progreso.push({ usuario: usuario.usuario, retoId: retoId, completado: true });
+      }
+
+      guardar("progreso_ciudadano", progreso);
+      mostrarRetos();
+    }
+
+    mostrarRetos();
+  </script>
+</body>
+</html>

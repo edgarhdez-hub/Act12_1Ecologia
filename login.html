@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eco-Retos | Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login">
+    <div class="tarjeta">
+      <h2>🌱 Eco-Retos</h2>
+      <form id="formLogin">
+        <label>Usuario</label>
+        <input type="text" id="usuario" required>
+        <label>Contraseña</label>
+        <input type="password" id="clave" required>
+        <button class="btn" type="submit">Entrar</button>
+        <p id="mensaje" class="error"></p>
+      </form>
+      <small>Prueba: admin / 4321 (Eco-Guía), Roberto / 1234 (Ciudadano)</small>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("formLogin").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const usuario = document.getElementById("usuario").value.trim();
+      const clave = document.getElementById("clave").value;
+
+      const encontrado = USUARIOS.find(u => u.usuario === usuario && u.clave === clave);
+
+      if (!encontrado) {
+        document.getElementById("mensaje").textContent = "Usuario o contraseña incorrectos";
+        return;
+      }
+
+      sessionStorage.setItem("usuarioActual", JSON.stringify({
+        usuario: encontrado.usuario,
+        nombre: encontrado.nombre,
+        rol: encontrado.rol
+      }));
+
+      // Enrutamiento de rol //
+      if (encontrado.rol === "eco-guia") {
+        location.href = "admin.html";
+      } else {
+        location.href = "ciudadano.html";
+      }
+    });
+  </script>
+</body>
+</html>

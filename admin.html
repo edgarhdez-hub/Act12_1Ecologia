@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eco-Retos | Eco-Guía</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>Panel Eco-Guía</strong>
+    <button onclick="cerrarSesion()">Cerrar sesión</button>
+  </header>
+
+  <main>
+    <div class="tarjeta">
+      <h3>Crear reto ecológico</h3>
+      <form id="formReto">
+        <label>Título</label>
+        <input type="text" id="titulo" placeholder="Día sin plástico" required>
+        <label>Descripción</label>
+        <textarea id="descripcion" rows="2" required></textarea>
+        <label>Puntos de recompensa</label>
+        <input type="number" id="puntos" min="1" required>
+        <button class="btn" type="submit">Crear reto</button>
+      </form>
+    </div>
+
+    <h3>Retos existentes</h3>
+    <div id="lista"></div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    protegerPagina("eco-guia");
+
+    function mostrarRetos() {
+      const retos = leer("retosEco");
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      if (retos.length === 0) {
+        lista.innerHTML = "<p>Aún no hay retos.</p>";
+        return;
+      }
+
+      retos.forEach(reto => {
+        lista.innerHTML += `
+          <div class="tarjeta">
+            <strong>${escapar(reto.titulo)}</strong>
+            <p>${escapar(reto.descripcion)}</p>
+            <div class="fila">
+              <label>Puntos:</label>
+              <input type="number" id="pts-${reto.id}" value="${reto.puntos}" min="1">
+              <button class="btn" onclick="actualizarPuntos(${reto.id})">Guardar</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    document.getElementById("formReto").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const retos = leer("retosEco");
+
+      retos.push({
+        id: Date.now(),
+        titulo: document.getElementById("titulo").value.trim(),
+        descripcion: document.getElementById("descripcion").value.trim(),
+        puntos: Number(document.getElementById("puntos").value)
+      });
+
+      guardar("retosEco", retos);
+      this.reset();
+      mostrarRetos();
+    });
+
+    
+    function actualizarPuntos(id) {
+      const nuevosPuntos = Number(document.getElementById("pts-" + id).value);
+      if (nuevosPuntos < 1) return alert("Los puntos deben ser mayores a 0");
+
+      const retos = leer("retosEco");
+      const reto = retos.find(r => r.id === id);
+      reto.puntos = nuevosPuntos;
+
+      guardar("retosEco", retos);
+      alert("Puntos actualizados");
+    }
+
+    mostrarRetos();
+  </script>
+</body>
+</html>
